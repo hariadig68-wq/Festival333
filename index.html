@@ -1,0 +1,90 @@
+<script>
+function go(n){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById('p'+n).classList.add('active');
+}
+
+/* ===== QUEUE 1 MENIT ===== */
+let q = 120;
+let duration = 60000; // 60 detik
+let interval = 1000; // update tiap 1 detik
+let steps = duration / interval;
+let stepValue = q / steps;
+
+let btn = document.getElementById("btn");
+
+let timer = setInterval(() => {
+
+if(q > 1){
+q -= stepValue + Math.random()*0.5; // biar nggak kaku
+if(q < 1) q = 1;
+
+document.getElementById('q').innerText = Math.floor(q);
+}
+
+/* AKHIR ANTRIAN */
+if(q <= 3){
+btn.disabled = false;
+btn.innerText = "MASUK SEKARANG";
+clearInterval(timer);
+}
+
+}, interval);
+
+
+/* ===== TIKET ===== */
+let data={p:0,f:0};
+
+function add(t){
+data[t]++;
+update();
+}
+
+function update(){
+let total=data.p*450000 + data.f*625000;
+document.getElementById('p').innerText=data.p;
+document.getElementById('f').innerText=data.f;
+document.getElementById('total').innerText="Rp "+total.toLocaleString("id-ID");
+}
+
+/* ===== GENERATE ===== */
+function generate(){
+let nama=document.getElementById('nama').value;
+let wa=document.getElementById('wa').value;
+
+if(!nama || !wa){
+alert("Isi data dulu!");
+return;
+}
+
+let total=data.p*450000 + data.f*625000;
+let id="TIX"+Math.floor(Math.random()*999999);
+
+localStorage.setItem("tiket",JSON.stringify({
+nama,wa,total,id,data
+}));
+
+document.getElementById('namaOut').innerText="Nama: "+nama;
+document.getElementById('detail').innerText=
+"Premium: "+data.p+" | Fast: "+data.f;
+
+document.getElementById('totalOut').innerText=
+"Total: Rp "+total.toLocaleString("id-ID");
+
+document.getElementById('id').innerText="ID: "+id;
+
+go(5);
+}
+
+/* ===== WA ===== */
+function kirimWA(){
+let t=JSON.parse(localStorage.getItem("tiket"));
+
+let text=`Halo, saya sudah beli tiket%0A
+Nama: ${t.nama}%0A
+ID: ${t.id}%0A
+Total: Rp ${t.total}`;
+
+window.open(`https://wa.me/${t.wa}?text=${text}`);
+}
+</script>
